@@ -1,0 +1,772 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "University Library Catalog & Reservation Service",
+    "description": "A reusable Business Service designed and documented according to Sommerville's Software Engineering (9th Ed.), Chapter 19 (Section 19.2).",
+    "contact": {
+      "name": "Mohammad Mahdi Ghasemi (Student ID: 405119251)",
+      "url": "https://github.com/mahdigsm/advanced-software-eng/tree/exercise-4"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/service-info": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "Service Info",
+        "description": "Structured Service Description matching Sommerville Ch.19 Slide 39.",
+        "operationId": "service_info_service_info_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Service Info Service Info Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/wsdl": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "Get Wsdl",
+        "operationId": "get_wsdl_wsdl_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/api/v1/books": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Search Books",
+        "operationId": "SearchBooks",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Keyword for title, author, or ISBN.",
+              "title": "Query"
+            },
+            "description": "Keyword for title, author, or ISBN."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exact category name (case-insensitive).",
+              "title": "Category"
+            },
+            "description": "Exact category name (case-insensitive)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchBooksOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{isbn}": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Lookup Book",
+        "operationId": "LookupBook",
+        "parameters": [
+          {
+            "name": "isbn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Isbn"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{isbn}/availability": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Check Availability",
+        "operationId": "CheckAvailability",
+        "parameters": [
+          {
+            "name": "isbn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Isbn"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reservations": {
+      "post": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Reserve Book",
+        "operationId": "ReserveBook",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReserveBookIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReserveBookOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reservations/{reservation_id}": {
+      "delete": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Cancel Reservation",
+        "operationId": "CancelReservation",
+        "parameters": [
+          {
+            "name": "reservation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Reservation Id"
+            }
+          },
+          {
+            "name": "studentId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "9-digit student ID owning the reservation.",
+              "title": "Studentid"
+            },
+            "description": "9-digit student ID owning the reservation."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelReservationOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AvailabilityOut": {
+        "properties": {
+          "isbn": {
+            "type": "string",
+            "title": "Isbn"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "totalCopies": {
+            "type": "integer",
+            "title": "Totalcopies"
+          },
+          "availableCopies": {
+            "type": "integer",
+            "title": "Availablecopies"
+          },
+          "isAvailable": {
+            "type": "boolean",
+            "title": "Isavailable"
+          },
+          "nextAvailableDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextavailabledate",
+            "description": "ISO date (YYYY-MM-DD) of earliest expected return if unavailable."
+          }
+        },
+        "type": "object",
+        "required": [
+          "isbn",
+          "title",
+          "totalCopies",
+          "availableCopies",
+          "isAvailable"
+        ],
+        "title": "AvailabilityOut"
+      },
+      "BookItem": {
+        "properties": {
+          "isbn": {
+            "type": "string",
+            "title": "Isbn"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "author": {
+            "type": "string",
+            "title": "Author"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "publishedYear": {
+            "type": "integer",
+            "title": "Publishedyear"
+          },
+          "totalCopies": {
+            "type": "integer",
+            "title": "Totalcopies"
+          },
+          "availableCopies": {
+            "type": "integer",
+            "title": "Availablecopies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "isbn",
+          "title",
+          "author",
+          "category",
+          "publishedYear",
+          "totalCopies",
+          "availableCopies"
+        ],
+        "title": "BookItem"
+      },
+      "CancelReservationOut": {
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "title": "Reservationid"
+          },
+          "isbn": {
+            "type": "string",
+            "title": "Isbn"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "cancelledAt": {
+            "type": "string",
+            "title": "Cancelledat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reservationId",
+          "isbn",
+          "status",
+          "cancelledAt"
+        ],
+        "title": "CancelReservationOut"
+      },
+      "FaultDetail": {
+        "properties": {
+          "errCode": {
+            "type": "integer",
+            "title": "Errcode",
+            "examples": [
+              3
+            ]
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "BOOK_NOT_FOUND"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "examples": [
+              "No book found with the provided ISBN."
+            ]
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details",
+            "examples": [
+              "isbn=9780000000000"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "errCode",
+          "code",
+          "message"
+        ],
+        "title": "FaultDetail"
+      },
+      "FaultEnvelope": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/FaultDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "FaultEnvelope"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ReserveBookIn": {
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "title": "Studentid",
+            "description": "9-digit university student ID.",
+            "examples": [
+              "405119251"
+            ]
+          },
+          "isbn": {
+            "type": "string",
+            "title": "Isbn",
+            "description": "10- or 13-digit ISBN (hyphens allowed).",
+            "examples": [
+              "9780137035151"
+            ]
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days",
+            "description": "Reservation duration in days (1 to 14).",
+            "examples": [
+              7
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "studentId",
+          "isbn",
+          "days"
+        ],
+        "title": "ReserveBookIn"
+      },
+      "ReserveBookOut": {
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "title": "Reservationid"
+          },
+          "studentId": {
+            "type": "string",
+            "title": "Studentid"
+          },
+          "isbn": {
+            "type": "string",
+            "title": "Isbn"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "reservedAt": {
+            "type": "string",
+            "title": "Reservedat"
+          },
+          "dueDate": {
+            "type": "string",
+            "title": "Duedate"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reservationId",
+          "studentId",
+          "isbn",
+          "title",
+          "reservedAt",
+          "dueDate",
+          "status"
+        ],
+        "title": "ReserveBookOut"
+      },
+      "SearchBooksOut": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BookItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "SearchBooksOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

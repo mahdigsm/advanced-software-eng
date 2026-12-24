@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  WSDL 2.0 Service Description
+  University Library Catalog & Reservation Service (v1.0.0)
+  Structured according to Sommerville, Software Engineering (9th Ed.), Ch. 19 (Slides 15-19):
+    - WHAT  : <types> + <interface> (operations, input/output/fault messages)
+    - HOW   : <binding> (maps abstract interface to HTTP/JSON REST protocol)
+    - WHERE : <service> / <endpoint> (physical URI location)
+-->
+<description xmlns="http://www.w3.org/ns/wsdl"
+             xmlns:xs="http://www.w3.org/2001/XMLSchema"
+             xmlns:whttp="http://www.w3.org/ns/wsdl/http"
+             xmlns:wsdlx="http://www.w3.org/ns/wsdl-extensions"
+             xmlns:libns="http://example.edu/advanced-se/library/v1"
+             targetNamespace="http://example.edu/advanced-se/library/v1">
+
+  <documentation>
+    Formal service contract for the University Library Catalog and Reservation Service.
+    Provides catalog search, book lookup, copy availability checks, book reservation,
+    and reservation cancellation.
+  </documentation>
+
+  <!-- 1. TYPES: Message schemas and constraints -->
+  <types>
+    <xs:schema targetNamespace="http://example.edu/advanced-se/library/v1"
+               xmlns:libns="http://example.edu/advanced-se/library/v1"
+               elementFormDefault="qualified">
+
+      <xs:simpleType name="IsbnType">
+        <xs:restriction base="xs:string">
+          <xs:pattern value="[0-9]{10}([0-9]{3})?"/>
+        </xs:restriction>
+      </xs:simpleType>
+
+      <xs:simpleType name="StudentIdType">
+        <xs:restriction base="xs:string">
+          <xs:pattern value="[0-9]{9}"/>
+        </xs:restriction>
+      </xs:simpleType>
+
+      <xs:simpleType name="ReservationDaysType">
+        <xs:restriction base="xs:integer">
+          <xs:minInclusive value="1"/>
+          <xs:maxInclusive value="14"/>
+        </xs:restriction>
+      </xs:simpleType>
+
+      <xs:complexType name="ServiceFaultType">
+        <xs:sequence>
+          <xs:element name="errCode" type="xs:integer"/>
+          <xs:element name="code" type="xs:string"/>
+          <xs:element name="message" type="xs:string"/>
+          <xs:element name="details" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+      </xs:complexType>
+
+      <xs:complexType name="BookItemType">
+        <xs:sequence>
+          <xs:element name="isbn" type="libns:IsbnType"/>
+          <xs:element name="title" type="xs:string"/>
+          <xs:element name="author" type="xs:string"/>
+          <xs:element name="category" type="xs:string"/>
+          <xs:element name="publishedYear" type="xs:integer"/>
+          <xs:element name="totalCopies" type="xs:nonNegativeInteger"/>
+          <xs:element name="availableCopies" type="xs:nonNegativeInteger"/>
+        </xs:sequence>
+      </xs:complexType>
+
+      <!-- Fault element -->
+      <xs:element name="ServiceFault" type="libns:ServiceFaultType"/>
+
+      <!-- SearchBooks messages -->
+      <xs:element name="SearchBooksIn">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="query" type="xs:string" minOccurs="0"/>
+            <xs:element name="category" type="xs:string" minOccurs="0"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="SearchBooksOut">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="total" type="xs:nonNegativeInteger"/>
+            <xs:element name="items" type="libns:BookItemType" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+
+      <!-- LookupBook messages -->
+      <xs:element name="LookupBookIn">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="isbn" type="libns:IsbnType"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="LookupBookOut" type="libns:BookItemType"/>
+
+      <!-- CheckAvailability messages -->
+      <xs:element name="CheckAvailabilityIn">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="isbn" type="libns:IsbnType"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CheckAvailabilityOut">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="isbn" type="libns:IsbnType"/>
+            <xs:element name="title" type="xs:string"/>
+            <xs:element name="totalCopies" type="xs:nonNegativeInteger"/>
+            <xs:element name="availableCopies" type="xs:nonNegativeInteger"/>
+            <xs:element name="isAvailable" type="xs:boolean"/>
+            <xs:element name="nextAvailableDate" type="xs:date" minOccurs="0"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+
+      <!-- ReserveBook messages -->
+      <xs:element name="ReserveBookIn">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="studentId" type="libns:StudentIdType"/>
+            <xs:element name="isbn" type="libns:IsbnType"/>
+            <xs:element name="days" type="libns:ReservationDaysType"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ReserveBookOut">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="reservationId" type="xs:string"/>
+            <xs:element name="studentId" type="libns:StudentIdType"/>
+            <xs:element name="isbn" type="libns:IsbnType"/>
+            <xs:element name="title" type="xs:string"/>
+            <xs:element name="reservedAt" type="xs:dateTime"/>
+            <xs:element name="dueDate" type="xs:date"/>
+            <xs:element name="status" type="xs:string"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+
+      <!-- CancelReservation messages -->
+      <xs:element name="CancelReservationIn">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="reservationId" type="xs:string"/>
+            <xs:element name="studentId" type="libns:StudentIdType"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CancelReservationOut">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="reservationId" type="xs:string"/>
+            <xs:element name="isbn" type="libns:IsbnType"/>
+            <xs:element name="status" type="xs:string"/>
+            <xs:element name="cancelledAt" type="xs:dateTime"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </types>
+
+  <!-- 2. INTERFACE (WHAT): Abstract operations and faults -->
+  <interface name="LibraryServiceInterface">
+    <fault name="LibraryFault" element="libns:ServiceFault"/>
+
+    <operation name="SearchBooks"
+               pattern="http://www.w3.org/ns/wsdl/in-out"
+               wsdlx:safe="true">
+      <input messageLabel="In" element="libns:SearchBooksIn"/>
+      <output messageLabel="Out" element="libns:SearchBooksOut"/>
+      <outfault ref="libns:LibraryFault" messageLabel="Out"/>
+    </operation>
+
+    <operation name="LookupBook"
+               pattern="http://www.w3.org/ns/wsdl/in-out"
+               wsdlx:safe="true">
+      <input messageLabel="In" element="libns:LookupBookIn"/>
+      <output messageLabel="Out" element="libns:LookupBookOut"/>
+      <outfault ref="libns:LibraryFault" messageLabel="Out"/>
+    </operation>
+
+    <operation name="CheckAvailability"
+               pattern="http://www.w3.org/ns/wsdl/in-out"
+               wsdlx:safe="true">
+      <input messageLabel="In" element="libns:CheckAvailabilityIn"/>
+      <output messageLabel="Out" element="libns:CheckAvailabilityOut"/>
+      <outfault ref="libns:LibraryFault" messageLabel="Out"/>
+    </operation>
+
+    <operation name="ReserveBook"
+               pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="libns:ReserveBookIn"/>
+      <output messageLabel="Out" element="libns:ReserveBookOut"/>
+      <outfault ref="libns:LibraryFault" messageLabel="Out"/>
+    </operation>
+
+    <operation name="CancelReservation"
+               pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="libns:CancelReservationIn"/>
+      <output messageLabel="Out" element="libns:CancelReservationOut"/>
+      <outfault ref="libns:LibraryFault" messageLabel="Out"/>
+    </operation>
+  </interface>
+
+  <!-- 3. BINDING (HOW): HTTP / JSON REST binding -->
+  <binding name="LibraryHttpJsonBinding"
+           interface="libns:LibraryServiceInterface"
+           type="http://www.w3.org/ns/wsdl/http">
+    <fault ref="libns:LibraryFault"/>
+
+    <operation ref="libns:SearchBooks"
+               whttp:method="GET"
+               whttp:location="/api/v1/books"
+               whttp:outputSerialization="application/json"/>
+
+    <operation ref="libns:LookupBook"
+               whttp:method="GET"
+               whttp:location="/api/v1/books/{isbn}"
+               whttp:outputSerialization="application/json"/>
+
+    <operation ref="libns:CheckAvailability"
+               whttp:method="GET"
+               whttp:location="/api/v1/books/{isbn}/availability"
+               whttp:outputSerialization="application/json"/>
+
+    <operation ref="libns:ReserveBook"
+               whttp:method="POST"
+               whttp:location="/api/v1/reservations"
+               whttp:inputSerialization="application/json"
+               whttp:outputSerialization="application/json"/>
+
+    <operation ref="libns:CancelReservation"
+               whttp:method="DELETE"
+               whttp:location="/api/v1/reservations/{reservationId}"
+               whttp:outputSerialization="application/json"/>
+  </binding>
+
+  <!-- 4. SERVICE / ENDPOINT (WHERE): Physical endpoint URI -->
+  <service name="LibraryCatalogAndReservationService"
+           interface="libns:LibraryServiceInterface">
+    <endpoint name="LibraryLocalHttpEndpoint"
+              binding="libns:LibraryHttpJsonBinding"
+              address="http://127.0.0.1:8000"/>
+  </service>
+</description>
